@@ -1,0 +1,34 @@
+<section class="report-result" aria-label="Resultado del informe">
+    <h3>{{ result.assignment }}</h3>
+    <p>{% if result.student %}{{ result.student }}{% else %}Totales del período{% endif %}</p>
+    <dl>
+        <div><dt>Presentes</dt><dd>{{ result.counts.presente }}</dd></div>
+        <div><dt>Tardanzas</dt><dd>{{ result.counts.tardanza }}</dd></div>
+        <div><dt>Ausencias</dt><dd>{{ result.counts.ausente }}</dd></div>
+    </dl>
+    <p>
+        {% if result.assignment.course.school_year %}Ciclo {{ result.assignment.course.school_year }}{% else %}Historial completo{% endif %}
+        · Límite {{ result.limit }} ·
+        {% if result.student %}
+            {{ result.cycle_absences }} falta{{ result.cycle_absences|pluralize:"s" }} · {{ result.state }}
+        {% else %}
+            {{ result.students }} alumno{{ result.students|pluralize:"s" }} ·
+            {{ result.reached }} en el límite · {{ result.exceeded }} por encima
+        {% endif %}
+    </p>
+    {% if result.student %}
+        {% if result.rows %}
+            <table>
+                <caption>Historial de asistencia</caption>
+                <thead><tr><th scope="col">Fecha</th><th scope="col">Estado</th></tr></thead>
+                <tbody>
+                    {% for row in result.rows %}
+                        <tr><td>{{ row.class_date|date:"d/m/Y" }}</td><td>{{ row.get_status_display }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>Sin registros en el período seleccionado.</p>
+        {% endif %}
+    {% endif %}
+</section>

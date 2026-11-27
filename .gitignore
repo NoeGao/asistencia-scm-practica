@@ -1,6 +1,7 @@
-.venv/
+/backend/data/
+/.php-runtime/
+/.python-deps/
+/.venv/
+/staticfiles/
 __pycache__/
-*.pyc
-.env
-*.sqlite3
-tests/tmp*/
+*.py[cod]

@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+<nav class="section-nav" aria-label="Secciones">
+    <a href="#registro">Asistencia</a>
+    <a href="#informe">Informes</a>
+    <a href="#horarios">Horarios</a>
+    {% if user.is_staff %}<a href="#gestion">Administración</a>{% endif %}
+</nav>
+
+<div class="columns">
+    <section class="card" id="registro">
+        <h2>Registrar asistencia</h2>
+        <form method="post" action="{% url 'operate' 'record' %}#registro">
+            {% csrf_token %}
+            {% include "form_fields.html" with form=record %}
+            <button>Guardar asistencia</button>
+        </form>
+    </section>
+    <section class="card" id="informe">
+        <h2>Panel de informes</h2>
+        <form method="post" action="{% url 'operate' 'report' %}#informe">
+            {% csrf_token %}
+            {% include "form_fields.html" with form=report %}
+            <button>Ver informe</button>
+        </form>
+        {% if report_result %}
+            {% include "report.html" with result=report_result %}
+        {% endif %}
+    </section>
+</div>
+
+<section class="card section" id="horarios">
+    <h2>Horarios</h2>
+    {% if schedules %}
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr><th>Curso</th><th>Materia</th><th>Docente</th><th>Día</th><th>Desde</th><th>Hasta</th></tr>
+                </thead>
+                <tbody>
+                    {% for schedule in schedules %}
+                        <tr>
+                            <td>{{ schedule.assignment.course }}</td>
+                            <td>{{ schedule.assignment.subject }}</td>
+                            <td>{{ schedule.assignment.teacher.get_full_name|default:schedule.assignment.teacher.username }}</td>
+                            <td>{{ schedule.get_weekday_display }}</td>
+                            <td>{{ schedule.starts_at|time:"H:i" }}</td>
+                            <td>{{ schedule.ends_at|time:"H:i" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>Todavía no hay horarios cargados.</p>
+    {% endif %}
+</section>
+
+{% if user.is_staff %}
+<section id="gestion">
+    <h2>Administración</h2>
+    <div class="columns">
+        {% for item in admin_forms %}
+            <form class="card" method="post" action="{% url 'operate' item.action %}#gestion">
+                <h3>{{ item.title }}</h3>
+                {% csrf_token %}
+                {% include "form_fields.html" with form=item.form %}
+                <button>{{ item.button }}</button>
+            </form>
+        {% endfor %}
+    </div>
+    <details class="card section">
+        <summary>Alumnos inscriptos</summary>
+        <ul>
+        {% for enrollment in enrollments %}
+            <li>{{ enrollment.student }} · {{ enrollment.course }}</li>
+        {% empty %}
+            <li>Todavía no hay alumnos inscriptos.</li>
+        {% endfor %}
+        </ul>
+    </details>
+    <details class="card section">
+        <summary>Docentes</summary>
+        <ul>
+        {% for teacher in teachers %}
+            <li>{{ teacher.get_full_name }} · {{ teacher.username }}</li>
+        {% empty %}
+            <li>Todavía no hay docentes.</li>
+        {% endfor %}
+        </ul>
+    </details>
+    <details class="card section">
+        <summary>Cursos</summary>
+        <ul>
+        {% for course in courses %}
+            <li>{{ course }}</li>
+        {% empty %}
+            <li>Todavía no hay cursos.</li>
+        {% endfor %}
+        </ul>
+    </details>
+</section>
+{% endif %}
+{% endblock %}
